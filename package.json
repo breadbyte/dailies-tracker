@@ -25,7 +25,11 @@
     "db:studio": "drizzle-kit studio",
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types --include-main-module=false ./src/worker-configuration.d.ts",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "data:sparse": "git -C vendor/game-time-master sparse-checkout set --no-cone /game-data.js /LICENSE /README.md /game-icons/",
+    "data:init": "git submodule update --init --filter=blob:none vendor/game-time-master && npm run data:sparse",
+    "data:update": "git submodule update --init --remote --filter=blob:none vendor/game-time-master && npm run data:sparse",
+    "prebuild": "npm run data:init"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
