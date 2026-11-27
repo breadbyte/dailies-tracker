@@ -1,0 +1,18 @@
+diff --git a/node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js b/node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js
+index f3ac9b1..8214acd 100644
+--- a/node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js
++++ b/node_modules/vitest/dist/chunks/cli-api.B0Pz1_R7.js
+@@ -10240,7 +10240,12 @@ function ModuleRunnerTransform() {
+ 				const envExternal = resolveViteResolveOptions("external", config.resolve, testConfig.deps?.moduleDirectories);
+ 				if (envExternal !== true && envExternal.length) external.push(...envExternal);
+ 				// remove Vite's externalization logic because we have our own (unfortunately)
+-				config.resolve.external = [...builtinModules, ...builtinModules.map((m) => `node:${m}`)];
++				config.resolve.external = [
++					...builtinModules,
++					...builtinModules
++					.filter((m) => !m.startsWith('node:'))
++					.map((m) => `node:${m}`)
++				];
+ 				// by setting `noExternal` to `true`, we make sure that
+ 				// Vite will never use its own externalization mechanism
+ 				// to externalize modules and always resolve static imports

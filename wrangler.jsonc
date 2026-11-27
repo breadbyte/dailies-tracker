@@ -5,7 +5,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "black-dawn-f765",
-	"main": ".svelte-kit/cloudflare/_worker.js",
 	"compatibility_date": "2026-11-18",
 	"compatibility_flags": [
 		"nodejs_als"
@@ -17,7 +16,14 @@
 	"observability": {
 		"enabled": true
 	},
-	"upload_source_maps": true
+	"upload_source_maps": true,
+	"d1_databases": [
+		{
+			"binding": "dailies_tracker_db",
+			"database_name": "dailies-tracker-db",
+			"database_id": "987af298-425b-4b1f-83c1-ec854c73173e"
+		}
+	]
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
