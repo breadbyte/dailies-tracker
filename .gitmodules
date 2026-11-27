@@ -1,0 +1,3 @@
+[submodule "vendor/game-time-master"]
+	path = vendor/game-time-master
+	url = https://github.com/cicerakes/Game-Time-Master
