@@ -1,3 +1,14 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+html.dark {
+	color-scheme: dark;
+}
+
+html.dark body {
+	background-color: #020617;
+	color: #f1f5f9;
+}

@@ -1,43 +1,49 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 import { z } from 'zod';
+import { regionSchema, serverKindSchema } from '../../game-data/regions/regions';
 
-
-export const task = sqliteTable('task', {
-	id: text('id')
-		.primaryKey()
-		.$defaultFn(() => crypto.randomUUID()),
-	title: text('title').notNull(),
-	priority: integer('priority').notNull().default(1)
-});
-
+// Pure application shape: vendor field names and parsing do not belong here.
 const isIana = (tz: string) => {
-	try { new Intl.DateTimeFormat("en", { timeZone: tz }); return true; }
-	catch { return false; }
+	try {
+		new Intl.DateTimeFormat('en', { timeZone: tz });
+		return true;
+	} catch {
+		return false;
+	}
 };
+
+const slugify = (s: string) =>
+  s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export const GameServerSchema = z
 	.object({
-		game: z.string().min(1), // Game name
-		server: z.string().min(1), // Server location
-		serverTimezone: z.string().refine(isIana, 'Unknown IANA timezone'), // Server timezone
-		reset: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:mm, 24-hour'), // Reset time
-		resetAt: z.enum(['tz', 'utc']).default('tz'), // Should the reset be based on timezone or utc time?
-		icon: z.string().regex(/^[a-z0-9-]+$/), // icon slug
-		menuName: z.string().optional() // aliases
-	})
-	.strict()
+		game: z.string().min(1),
+		server: z.string().min(1),
+		serverTimezone: z.string().refine(isIana, 'Unknown IANA timezone'),
+		reset: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:mm, 24-hour'),
+		resetAt: z.enum(['tz', 'utc']).default('tz'),
+		icon: z.string().regex(/^[a-z0-9-]+$/),
+		menuName: z.string().optional(),
+		regions: z.array(regionSchema).readonly().optional(),
+		serverKind: serverKindSchema.optional()
+	}).strict()
+.transform((e) => ({
+		...e,
+		gameSlug: slugify(e.game),
+		serverSlug: slugify(e.server),
+		ref: `${slugify(e.game)}:${slugify(e.server)}`,
+		}))
 	.readonly();
 
-export type GameServer = z.output<typeof GameServerSchema>; // resetAt is always present here
+export type GameServer = z.output<typeof GameServerSchema>;
+export type GameServerInput = z.input<typeof GameServerSchema>;
+
+export const gameServerKey = (s: Pick<GameServer, 'game' | 'server'>) => `${s.game}|${s.server}`;
+export const resetZone = (s: GameServer) => (s.resetAt === 'utc' ? 'Etc/UTC' : s.serverTimezone);
+
+const noDuplicates = (xs: readonly GameServer[]) => new Set(xs.map(gameServerKey)).size === xs.length;
 
 export const GameDatasetSchema = z
 	.array(GameServerSchema)
 	.readonly()
-	.refine(
-		(xs) => new Set(xs.map((x) => `${x.game}|${x.server}`)).size === xs.length,
-		"Duplicate game + server pair",
-	);
-
-// The only place the field is interpreted:
-export const resetZone = (s: GameServer) =>
-	s.resetAt === "utc" ? "Etc/UTC" : s.serverTimezone;
+	.refine(noDuplicates, 'Duplicate game + server pair');

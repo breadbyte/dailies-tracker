@@ -6,8 +6,9 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
+import { sveltekitOpenApi } from '@sveltekit-openapi/core/vite';
 
-
+// Adapt the upstream JavaScript file to a typed virtual module for app data access.
 function gameTimeMasterData(): Plugin {
 	const file = resolve('vendor/game-time-master/game-data.js');
 	const virtualId = 'virtual:game-data';
@@ -42,6 +43,18 @@ export default defineConfig({
 			// See https://svelte.dev/docs/kit/adapters for more information about adapters.
 			adapter: adapter()
 		}),
+		sveltekitOpenApi({
+			output: 'static/openapi.json',
+			info: {
+				title: 'Dailies Tracker API',
+				version: '1.0.0',
+				description: 'API for browsing supported games and managing user dailies trackers.'
+			},
+			tags: {
+				segmentIndex: 1
+			},
+			viewer: 'swagger'
+		})
 	],
 	test: {
 		expect: { requireAssertions: true },
@@ -70,5 +83,18 @@ export default defineConfig({
 				}
 			}
 		]
+	},
+	resolve: {
+		alias: {
+			'@components': resolve('./src/lib/components'),
+			'@utils': resolve('./src/lib/utils'),
+			'@services': resolve('./src/lib/services'),
+			'@gtm': resolve('vendor/game-time-master'),
+			'@vendor': resolve('vendor'),
+			'@server': resolve('src/lib/server'),
+			'@db': resolve('src/lib/server/db'),
+			'@lib': resolve('src/lib'),
+			'@types': resolve('src/lib/types)')
+		}
 	}
 });

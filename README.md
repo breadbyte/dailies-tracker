@@ -43,6 +43,28 @@ npm run dev
 npm run dev -- --open
 ```
 
+## API documentation
+
+With the app running, open `http://localhost:5173/docs` for the Swagger UI. The generated OpenAPI document is available at `/openapi.json`.
+
+## Clerk account sync
+
+Configure a Clerk webhook to send `user.created` and `user.deleted` events to `/api/webhooks/clerk`. Set the webhook's signing secret as the `CLERK_WEBHOOK_SIGNING_SECRET` Cloudflare Worker secret. User configs are created or deleted asynchronously using the Clerk user ID.
+
+## Database migrations
+
+Apply the schema to the local D1 database before using the app:
+
+```sh
+npx wrangler d1 migrations apply dailies-tracker-db --local
+```
+
+Apply migrations to the production D1 database after deploying a new migration:
+
+```sh
+npx wrangler d1 migrations apply dailies-tracker-db --remote
+```
+
 ## Building
 
 To create a production version of your app:
