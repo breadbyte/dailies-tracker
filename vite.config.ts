@@ -3,9 +3,32 @@ import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
 import adapter from "@sveltejs/adapter-cloudflare";
 import { sveltekit } from '@sveltejs/kit/vite';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import type { Plugin } from 'vite';
+
+
+function gameTimeMasterData(): Plugin {
+	const file = resolve('vendor/game-time-master/game-data.js');
+	const virtualId = 'virtual:game-data';
+	const resolvedId = '\0' + virtualId;
+
+	return {
+		name: 'game-time-master-data',
+		resolveId(id: string) {
+			return id === virtualId ? resolvedId : null;
+		},
+		load(id: string) {
+			if (id !== resolvedId) return null;
+			this.addWatchFile(file); // rebuild/HMR when the submodule bumps
+			return `${readFileSync(file, 'utf8')}\nexport default gameData;`; // use the real variable name
+		}
+	};
+}
 
 export default defineConfig({
 	plugins: [
+		gameTimeMasterData(),
 		tailwindcss(),
 		sveltekit({
 			compilerOptions: {
